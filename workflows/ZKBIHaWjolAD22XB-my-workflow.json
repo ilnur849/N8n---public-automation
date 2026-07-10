@@ -1,0 +1,91 @@
+{
+  "createdAt": "2026-04-04T19:35:10.599Z",
+  "updatedAt": "2026-04-04T19:41:05.314Z",
+  "id": "ZKBIHaWjolAD22XB",
+  "name": "My workflow",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "url"
+            },
+            {
+              "name": "chat_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fdf8c0f7-0185-4118-b119-97d9987f09fe",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "9f45045a-795a-429b-93c1-fb034f70aa32",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2026-04-04T19:35:10.599Z",
+      "updatedAt": "2026-04-04T19:35:10.599Z",
+      "role": "workflow:owner",
+      "workflowId": "ZKBIHaWjolAD22XB",
+      "projectId": "C24NBfMtAEzdhJ2c",
+      "project": {
+        "createdAt": "2025-09-25T10:22:04.786Z",
+        "updatedAt": "2025-09-25T10:22:26.332Z",
+        "id": "C24NBfMtAEzdhJ2c",
+        "name": "Admin Admin <ilnur849@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "createdAt": "2025-09-25T10:22:04.786Z",
+            "updatedAt": "2025-09-25T10:22:04.786Z",
+            "userId": "0457a11d-e074-4178-addc-7c2dbf664234",
+            "projectId": "C24NBfMtAEzdhJ2c",
+            "user": {
+              "createdAt": "2025-09-25T10:22:04.099Z",
+              "updatedAt": "2026-07-10T18:57:43.237Z",
+              "id": "0457a11d-e074-4178-addc-7c2dbf664234",
+              "email": "ilnur849@gmail.com",
+              "firstName": "Admin",
+              "lastName": "Admin",
+              "personalizationAnswers": null,
+              "settings": {
+                "userActivated": true,
+                "easyAIWorkflowOnboarded": true,
+                "firstSuccessfulWorkflowId": "jcs1lrry12aMb9hM",
+                "userActivatedAt": 1758799209000,
+                "npsSurvey": {
+                  "responded": true,
+                  "lastShownAt": 1779964245567
+                }
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-07-09",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": []
+}

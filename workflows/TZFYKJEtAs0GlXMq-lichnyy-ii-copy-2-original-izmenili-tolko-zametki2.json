@@ -1,0 +1,4406 @@
+{
+  "createdAt": "2025-10-10T20:06:24.347Z",
+  "updatedAt": "2025-10-24T18:24:28.562Z",
+  "id": "TZFYKJEtAs0GlXMq",
+  "name": "ЛИЧНЫЙ ИИ copy 2(original) изменили только заметки2",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1328,
+        1632
+      ],
+      "id": "e1e00249-f2d1-4f70-be88-4f44aabb8e99",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('переменные').item.json.id_normal }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1200,
+        1632
+      ],
+      "id": "dcd50d2e-0171-4de9-b02b-7eb40c3947b4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "file_name"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1264,
+        816
+      ],
+      "id": "fa516393-bf8a-429c-a709-e56b037449b2",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "description": "когда нужно дать файл с гугл диска",
+        "workflowId": {
+          "__rl": true,
+          "value": "jcs1lrry12aMb9hM",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/jcs1lrry12aMb9hM",
+          "cachedResultName": "ЛИЧНЫЙ ИИ"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('file_name', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "file_name"
+          ],
+          "schema": [
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        1664
+      ],
+      "id": "2c64a49a-89fc-4698-bfb9-379b7eff9775",
+      "name": "google drive"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.output.link }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        816
+      ],
+      "id": "2e269ad6-6de7-4c1d-a2b8-6b79e1f2f1f1",
+      "name": "Download file",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yWWPTrcgJwrexDgi",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "8122564200",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $('When Executed by Another Workflow').item.json.file_name }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        784
+      ],
+      "id": "c102a341-590d-42e4-9a55-9ce2da900708",
+      "name": "Send a document",
+      "webhookId": "89c27c51-9af5-459b-975e-963df9b4b729",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1ba0da37-76b7-4189-9e3d-80122e296ee8",
+              "leftValue": "={{ $json.output.link }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        800
+      ],
+      "id": "5b8f7a19-5e56-4382-bbbc-1f5d8e837be5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "8122564200",
+        "text": "=файла с таким именем нет на диске",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        944
+      ],
+      "id": "adb15404-ffee-4991-a1f7-1af46d45c437",
+      "name": "файла с таким именем нет на диске",
+      "webhookId": "5f95331c-6490-4875-8759-7c55b29edb5c",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# поиск и отправка документа с диска в чат",
+        "height": 448,
+        "width": 1808,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1328,
+        688
+      ],
+      "typeVersion": 1,
+      "id": "376810d1-5cf2-421e-aadf-5fa2390cb63d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('переменные').item.json.id_normal }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        1408
+      ],
+      "id": "ea1b4c76-9387-48cd-8add-b303b7d58074",
+      "name": "Send a text message",
+      "webhookId": "e8010316-061d-4975-990b-9e9b642b1204",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2800,
+        1040
+      ],
+      "id": "3e4803a7-517f-41fc-8013-b838ba683b7c",
+      "name": "Telegram Trigger",
+      "webhookId": "04052af9-bd94-44b3-baaf-020b2a568e63",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## тз \nВообщем из всего этого сумбура должно быть\n\nСоздать Telegram-бота на базе n8n, который по голосовым и текстовым командам:\n\n1. присылает пользователю файлы с Google Диска;\n\n2. добавляет события в Google Календарь с подтверждением (кнопки Да/Нет); \n\n+ удаляет или изменяет добавить события\n\n3. каждое утро шлёт список событий на сегодня;\n\n4. отвечает на запросы о ближайших днях рождения сотрудников/родственников из Google Таблиц и напоминает о них (за неделю, за день, в день Х).",
+        "height": 416,
+        "width": 576,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3440,
+        880
+      ],
+      "typeVersion": 1,
+      "id": "11c15db6-924d-47fa-a513-8ad2b04abf9b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9807cb12-9b27-482e-98f5-147d7e46df97",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2352,
+        1040
+      ],
+      "id": "5240aa3f-26d7-4f6a-a808-ade021ffcc91",
+      "name": "кнопки"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4be8aa6e-a1bb-44bc-811a-3e4c4d7385d3"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3b6f4c6a-c631-4497-a3c8-fdf174b26ba3",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2272,
+        592
+      ],
+      "id": "c7ae8594-cc9a-44db-b61c-443e56005910",
+      "name": "обработчик",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "49e30ec3-9827-4c76-8c97-6d08a8f14b9c",
+              "leftValue": "={{ $json.commands }}",
+              "rightValue": "bot_command",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2112,
+        1024
+      ],
+      "id": "d3805edf-b95d-4126-92f7-dc14afaf638b",
+      "name": "команды"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "be44e782-d615-4bdb-b18f-b030e764e4e4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "/start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bb87e23c-ae3e-4056-8e6f-17047c308a87",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2000,
+        896
+      ],
+      "id": "ea36cd6e-b7aa-40c3-aab0-0acae17ae56f",
+      "name": "обработка"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b07ab184-ecb8-4506-b359-44cd4a72682d",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "82b51489-470f-4e77-8447-b7035062455a",
+                    "leftValue": "={{ $('переменные').item.json.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3c71934-4ca5-4539-9f97-242258ff02ae",
+                    "leftValue": "={{ $('Telegram Trigger').item.json.message.document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "загрузка на диск"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2000,
+        1248
+      ],
+      "id": "5e44e4c9-a18e-408a-9ca1-48459c5f7b28",
+      "name": "обработчик чата"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1792,
+        1232
+      ],
+      "id": "53829cef-52ef-4c3f-8cba-9213a2362c90",
+      "name": "Get a file",
+      "webhookId": "f29406f5-4e16-4b40-bb69-9012a92de0d9",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1584,
+        1232
+      ],
+      "id": "2e2a760f-fe8f-4588-9f7f-739b46508878",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2ae208b1-a30f-4f9a-9466-981ee65c0aff",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1472,
+        1456
+      ],
+      "id": "d4e53ab5-047e-438f-871d-292590adea48",
+      "name": "text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "667dc90a-ec7e-4a39-badb-1877fce782f5",
+              "name": "text",
+              "value": "={{ $('переменные').item.json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1888,
+        1456
+      ],
+      "id": "82960682-108c-4364-ab58-f1c7ed69eac8",
+      "name": "textt"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('переменные').item.json.id_normal }}",
+        "text": "=Привет!\n\n<b>Этот бот может:</b>\n\n📥 принимать голосовые и текстовые команды\n\n💻 присылает пользователю файлы с Google Диска\n\n✅ можно загружать файлы на гугл диск\n\n🔗 есть веб поиск\n\n📕 создает и удалет заметки в таблице\n\n📆 добавляет события в Google Календарь  \n\n📝 удаляет или изменяет добавить события\n\n📊 каждое утро шлёт список событий на сегодня\n\n👤 отвечает на запросы о ближайших днях рождения сотрудников/родственников из Google Таблиц и напоминает о них (за неделю, за день, в день Х).",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1776,
+        880
+      ],
+      "id": "2c3ba66f-7fc4-410b-b14b-5174d613f26b",
+      "name": "start",
+      "webhookId": "2f5b9062-4ec9-4db5-ac61-d639d9473ecc",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2096,
+        448
+      ],
+      "id": "391f972e-b4d0-4c89-b44b-f09609d99575",
+      "name": "start1",
+      "webhookId": "f7e5780a-1e65-4259-95d3-d3094ad12ae0",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2096,
+        640
+      ],
+      "id": "f06b2d63-de27-446c-8d5e-e46d55737cef",
+      "name": "start2",
+      "webhookId": "22efa4b4-bff0-4eb1-89a5-d8deff938892",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4a6834d-0be8-4016-82d8-87d169078b17",
+              "name": "id_normal",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            },
+            {
+              "id": "5d3c6e21-a635-472b-ab9c-29264abd3302",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "479ac220-5b06-4f62-8ec5-729912e6c6f5",
+              "name": "message_id_normal",
+              "value": "={{ $json.message.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3c342399-1887-4358-81a3-ff91a303d5d7",
+              "name": "commands",
+              "value": "={{ $json.message.entities[0].type }}",
+              "type": "string"
+            },
+            {
+              "id": "b897df80-9211-4483-bfa7-c2042414ba89",
+              "name": "name_normal",
+              "value": "={{ $json.message.chat.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "5213bf9a-5457-40b5-8e74-f373a05c2aac",
+              "name": "file_id",
+              "value": "={{ $json.message.voice.file_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2592,
+        1040
+      ],
+      "id": "9ad4ef5f-04cf-4d20-9311-1ac7283d3016",
+      "name": "переменные"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=# Вы - аркестр задач, у вас есть опреденные иснтрументы,ваша задача понять что вызывать и в какой последовательности.\nдля справки: время сейчас {{ $now }}\n\n## Инструменты: \n\n- *google drive* для отправки файла пользователю по запросу,важно при поиске по названию указывайте расширение файла в конце\n\n- *calendar_google* для создание,обновление,просмотр или удаление событий из гугл календаря\n(важно при работе с календарем уточнять информацию перед вызовом иснтрумента и внесение изменений в календарь)\n\n- *sheets_google1* создание,обновление,просмотр или удаление событий из гугл таблицы (день рождений)\n\n- *web_search* для поиска в интеренете\n\n- *note_text* для создание заметок (важно параметр *topic* вы формируете сами, исходя из содержания заметки)\n- *search_notes* поиск заметок (важно в параметре *search_subject* это тема заметки указывайте  исходя из запросов пользователя, в параметре \"date\" дата за которую искать, в параметре \"operation\" тип операции - search или delete(если удалить то в параметр *search_subject* пишите что нужно удалить и за какое число, параметр *what_delete* пишите что удалить исходя из запроса пользователя, если удалять не надо пишите \"ничего\"))"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        1408
+      ],
+      "id": "82f5879b-8439-48f7-9eca-51e300d3c1f8",
+      "name": "аркестратор"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Создание,обновление,просмотр или удаление событий из гугл календаря",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=Вы - планировщик задач в гугл календарь.\n\nВаши задачи:\nСоздание,обновление,просмотр или удаление событий из гугл календаря\nДля каждой из задач используйте определенный инструмент\nВажно:\n- дата {{ $now }}\n- часовой пояс Moscow\n\nВам нужно ПОНИМАТЬ чтобы назначенные события в календаре МОГУТ ПЕРЕСЕКАТЬСЯ И ЭТО НОРМАЛЬНО!\nВам нужно понимать если просят показать прошедшие события за предыдущие даты это Нормально!\nВажно если просят показать события, то ответ нужно выдавать события от старой даты к новой\n\nПри переносе событий вам сначала нужно получить событие,проверить не пересекается оно с другими на выбранную дату,удалить старое событие и создать новое на указаное время"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1392,
+        2048
+      ],
+      "id": "9db91602-0039-486a-915a-d91db3eb5b09",
+      "name": "calendar_google"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -800,
+        1888
+      ],
+      "id": "b07d6076-53a9-4d8c-8d9c-e6aed77a274e",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "ilnur84984916@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ilnur84984916@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        2256
+      ],
+      "id": "4341cabe-a741-473a-8c17-77070290df4d",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fLDqwDBxBmlYlHDp",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "ilnur84984916@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ilnur84984916@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        2256
+      ],
+      "id": "13d4df67-cd6a-4da9-aa4d-1cd81c4dda5e",
+      "name": "Delete an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fLDqwDBxBmlYlHDp",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "ilnur84984916@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ilnur84984916@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {
+          "color": "1",
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -1024,
+        2256
+      ],
+      "id": "e5aede47-063d-41a1-981d-6ead8f9cab0f",
+      "name": "Update an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fLDqwDBxBmlYlHDp",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew",
+          "mode": "list",
+          "cachedResultName": "Дни рождения",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337419959,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit#gid=337419959"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -512,
+        2416
+      ],
+      "id": "1e5be607-01f4-4002-9e11-fe4c64528084",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew",
+          "mode": "list",
+          "cachedResultName": "Дни рождения",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337419959,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit#gid=337419959"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Фамилия Имя Отчество": "={{ $fromAI('Name') }}",
+            "Дата рождения": "={{ $fromAI('Date') }}",
+            "Число (1-10)": "={{ $fromAI('number') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Фамилия Имя Отчество",
+              "displayName": "Фамилия Имя Отчество",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Число (1-10)",
+              "displayName": "Число (1-10)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Дата рождения",
+              "displayName": "Дата рождения",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -688,
+        2416
+      ],
+      "id": "1663a115-cdf0-47df-909a-1877fbb1a108",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew",
+          "mode": "list",
+          "cachedResultName": "Дни рождения",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337419959,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit#gid=337419959"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Фамилия Имя Отчество": "={{ $fromAI('Name') }}",
+            "Дата рождения": "={{ $fromAI('Date') }}",
+            "Число (1-10)": "={{ $fromAI('number') }}"
+          },
+          "matchingColumns": [
+            "Фамилия Имя Отчество"
+          ],
+          "schema": [
+            {
+              "id": "Фамилия Имя Отчество",
+              "displayName": "Фамилия Имя Отчество",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Число (1-10)",
+              "displayName": "Число (1-10)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Дата рождения",
+              "displayName": "Дата рождения",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        2416
+      ],
+      "id": "26a4f04f-d842-49f6-876b-ce241080481e",
+      "name": "Update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew",
+          "mode": "list",
+          "cachedResultName": "Дни рождения",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337419959,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit#gid=337419959"
+        },
+        "startIndex": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Row_Number', ``, 'number') }}",
+        "numberToDelete": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Number_of_Rows_to_Delete', ``, 'number') }}"
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -1040,
+        2416
+      ],
+      "id": "f95b20d3-c99f-4f35-b401-0e66ae8a8192",
+      "name": "Delete rows or columns from sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Создание,обновление,просмотр или удаление событий из гугл таблицы",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "=Вы - аналитик гугл таблицы.\n\nВаши задачи:\nСоздание,обновление,просмотр или удаление событий из гугл таблицы\nДля каждой из задач используйте определенный инструмент\nВажно:\n{{ $fromAI('Name') }} это имя человека у кого день рождения\n{{ $fromAI('Date') }} это дата рождения человека, пишите в фрмате dd.MM.yyyy\n{{ $fromAI('number') }} это степень важности человека от 1 до 10,если не указано то по умолчанию ставьте 1\nдля справки: время сейчас {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        2048
+      ],
+      "id": "1184316d-d946-4bcb-9b2d-7f1eff5c81ed",
+      "name": "sheets_google1"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "ilnur84984916@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ilnur84984916@gmail.com"
+        },
+        "timeMax": "={{ $now.plus({ week: 4 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        272
+      ],
+      "id": "8b0685be-ace1-4e51-8ac2-eee350977c1d",
+      "name": "Get many events",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fLDqwDBxBmlYlHDp",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node\n// Собираем все события в 1 item с нужными полями\nconst events = items.map(item => {\n  return {\n    дата: item.json.start?.dateTime || item.json.start?.date || null,\n    событие: item.json.summary || \"\",\n    описание: item.json.description || \"\"\n  };\n});\n\nreturn [\n  {\n    json: {\n      события: events\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        256
+      ],
+      "id": "49b4c806-e37f-49d2-a0d2-ba73b933ecf3",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        480
+      ],
+      "id": "4440ac11-f13c-4961-8efb-6c32a788ba89",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8122564200",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        272
+      ],
+      "id": "f6eb5df4-b6e0-4ead-9074-2cc0307f70c5",
+      "name": "Send a text message1",
+      "webhookId": "d140bf7d-8bf8-4985-885c-795df1449e74",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# отправка событий из календаря каждый день",
+        "height": 448,
+        "width": 1808,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1328,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "d2f354aa-52a5-4198-898e-cbd1b6289e40",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b15a4506-5c00-4fc4-a6e1-6a9ff739565c",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -848,
+        272
+      ],
+      "id": "58b32c6f-4a3b-4d85-b63a-236b0a36ed17",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d3b3f046-718e-484d-a502-a22cd016e21e",
+              "name": "события",
+              "value": "={{ $json['события'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        256
+      ],
+      "id": "a0024e06-92eb-4719-8a47-98210bd562a2",
+      "name": "события"
+    },
+    {
+      "parameters": {
+        "chatId": "8122564200",
+        "text": "=<b>Дата:</b> <code>{{ $now.format('dd-MM-yyyy') }}</code>\n\n❌ <b>События:</b> отсутствуют",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -736,
+        432
+      ],
+      "id": "85cd8d4f-64d2-44fe-a5b4-4e3f448f8a22",
+      "name": "❌ <b>События:</b> отсутствуют",
+      "webhookId": "7650a9e4-ad33-402c-8b82-81db2b2f6cf8",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "ilnur84984916@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ilnur84984916@gmail.com"
+        },
+        "timeMin": "={{ $now.minus({ week: 8 }) }}",
+        "timeMax": "={{ $now.plus({ week: 8 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -848,
+        2256
+      ],
+      "id": "d71afe54-91b0-431c-9c4f-dc6302cf5919",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fLDqwDBxBmlYlHDp",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# просмотр день рождений",
+        "height": 448,
+        "width": 1808,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1328,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "e64657d8-0bc7-440e-b43f-a08d293c93ad",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew",
+          "mode": "list",
+          "cachedResultName": "Дни рождения",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337419959,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p61TPzALIWorVeJPcLvD4WwN8XXRgjeZ5aosXq3CYew/edit#gid=337419959"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        -160
+      ],
+      "id": "952f6487-1db7-4dc2-8098-3c393ee76848",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1264,
+        -160
+      ],
+      "id": "2192bc6b-d902-4264-9433-2844a4f55af2",
+      "name": "др"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1264,
+        272
+      ],
+      "id": "a193b0f7-882a-4546-92e0-44303b6ddf23",
+      "name": "события на сегодня"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "187f4f25-9126-4662-9c36-54a477462aaa",
+              "name": "дата ",
+              "value": "={{ $json['Дата рождения'] }},{{ $json['Фамилия Имя Отчество'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -864,
+        -160
+      ],
+      "id": "12d8be29-5d15-46eb-b0f6-3f421adf522a",
+      "name": "дата"
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date();\ntoday.setHours(0, 0, 0, 0);\n\nreturn $input.all().map(item => {\n    // разбиваем на дату и имя\n    const [dateStr, name] = item.json['дата '].split(',').map(s => s.trim());\n    const [day, month, year] = dateStr.split('.').map(Number);\n\n    // день рождения в этом году\n    let birthdayThisYear = new Date(today.getFullYear(), month - 1, day);\n    birthdayThisYear.setHours(0, 0, 0, 0);\n\n    // если день рождения уже был в этом году, переносим на следующий\n    if (birthdayThisYear < today) {\n        birthdayThisYear.setFullYear(today.getFullYear() + 1);\n    }\n\n    // разница в днях\n    const diffDays = (birthdayThisYear - today) / (1000 * 60 * 60 * 24);\n\n    // возвращаем объект с датой, именем и количеством дней до дня рождения\n    return {\n        json: {\n            name,\n            date: dateStr,\n            daysLeft: diffDays\n        }\n    };\n})\n.filter(item => item.json.daysLeft <= 7); // оставляем только ближайшие дни рождения\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        -160
+      ],
+      "id": "b683df40-d931-4c7c-85d6-0d4d78ed543c",
+      "name": "пропускает за 3 дня до др"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "дата и имя"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "0d874de1-6e48-42ed-8b2a-a8965ee88730",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0131cba0-1b9c-464e-a146-030334229205",
+              "name": "дата и имя",
+              "value": "=дата: {{ $json.date }}\nимя: {{ $json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        -160
+      ],
+      "id": "0688876a-e7cd-4ab0-9131-869f6812ac5f",
+      "name": "дата и имя"
+    },
+    {
+      "parameters": {
+        "chatId": "8122564200",
+        "text": "=❗ Ближайшие дни рождения:\n\n{{ $json['дата и имя'] }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -160
+      ],
+      "id": "c09647de-95f9-4a4d-8fe0-e5cf96f9a0c8",
+      "name": "Send a text message2",
+      "webhookId": "7dfadac6-c4a4-408d-9e4f-849ee1a9b137",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputStr = $json['дата и имя'].toString();\nconst blocks = inputStr.split(/,(?=дата:)/).map(s => s.trim());\nconst result = blocks.join('\\n\\n'); // реально создаёт пустую строку между блоками\n\nreturn [{ json: { 'дата и имя': result } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "401f5c42-d1bf-4fbd-8ff6-782a55e98c23",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=список событий из календаря: {{ $json[\"события\"] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Вы аналитик гугл календаря.\n\nВаша задача сделать сводку по сегодняшим событиям.\nВ ответе не указывайте лишнюю информацию по типу ваш часовой пояс и другое\n\nВремя сейчас: {{ $now }}\nЧасовой пояс: MOSCOW"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -48,
+        272
+      ],
+      "id": "e5eb2c7a-02bf-42b0-868a-a72a7e205c42",
+      "name": "аналитик гугл календаря"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "120Qh9xaITo5OTWkuo7cohV0QAfqDCZD9IURQi17dxH0",
+          "mode": "list",
+          "cachedResultName": "день рождения ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120Qh9xaITo5OTWkuo7cohV0QAfqDCZD9IURQi17dxH0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/120Qh9xaITo5OTWkuo7cohV0QAfqDCZD9IURQi17dxH0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ИМЯ": "={{ $fromAI('Name') }}",
+            "ДАТА РОЖДЕНИЯ": "={{ $fromAI('Date') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ИМЯ",
+              "displayName": "ИМЯ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ДАТА РОЖДЕНИЯ",
+              "displayName": "ДАТА РОЖДЕНИЯ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -816,
+        2640
+      ],
+      "id": "32003f15-9e6b-4981-bf36-3efe2259db5a",
+      "name": "Append row in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## агент таблиц",
+        "height": 176,
+        "width": 272,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        1984
+      ],
+      "typeVersion": 1,
+      "id": "2f154a06-54c0-4659-9823-128a1cfed8d1",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## агент календаря",
+        "width": 272,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        1984
+      ],
+      "typeVersion": 1,
+      "id": "ad67d4fe-3837-4460-a211-722ee778f62c",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## агент распределитель задач",
+        "width": 384,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1200,
+        1344
+      ],
+      "typeVersion": 1,
+      "id": "eff69364-ce02-459a-b23f-326ea8d9c3d2",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=файл для поиска на диске: *{{ $json.file_name }}*",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Роль- аналитик гугл диска\n\n## Задачи:\n- искать файла на гугл диске на запросу\n- выдавать ответ в виде ссылок на документы или документ \n- вам важно понимать что входящий запрос может быть не точным именем файла например запрос \"отчёты\", а файл на диске называется \"отчеты\" и другие подобные случаи, то есть симантический поиск, если не получается сразу найти\n\n## Формат ответа ссылка:\n{\t\"link\":\"https://drive.google.com/file/d/1laTrvHVX-puhxsP-9jqQN0c0jeVB3bYzZ6AsN_dHyLQ/view\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1056,
+        816
+      ],
+      "id": "7a0fdd6c-0e1a-4f89-b9bf-4c310ab11190",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1136,
+        992
+      ],
+      "id": "6cfa0e04-466e-4848-b525-72f1ccad297a",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query', ``, 'string') }}",
+        "filter": {
+          "driveId": {
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "mode": "list",
+            "value": "root",
+            "cachedResultName": "/ (Root folder)"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        -928,
+        992
+      ],
+      "id": "1f1f0776-2aa2-4022-8ca0-4287fc8a9a84",
+      "name": "Search files and folders in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yWWPTrcgJwrexDgi",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\t\"link\":\"https://drive.google.com/file/d/1laTrvHVX-puhxsP-9jqQN0c0jeVB3bYzZ6AsN_dHyLQ/view\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -752,
+        992
+      ],
+      "id": "ec1b7cd2-fec7-453e-b1d0-d631165e05b4",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2560,
+        1776
+      ],
+      "id": "057c726d-909b-464b-be51-959de9b923a5",
+      "name": "Get a file1",
+      "webhookId": "a32aca47-de7e-4e5a-accd-44ad41a82b16",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Telegram Trigger').item.json.message.document.file_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2384,
+        1776
+      ],
+      "id": "83fa992a-3714-4d40-8382-68bd5de6ffce",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "yWWPTrcgJwrexDgi",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## загрузка файлов из чата на диск",
+        "height": 240,
+        "width": 624,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2592,
+        1696
+      ],
+      "typeVersion": 1,
+      "id": "3761079a-024d-408f-ad48-8957bf467d58",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('переменные').item.json.id_normal }}",
+        "text": "=✅ Файл <b>{{ $json.name }}</b> успешно загружен!",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2192,
+        1776
+      ],
+      "id": "430ec6b8-6ce1-4bc8-910c-7231563810c4",
+      "name": "успешно загружен!",
+      "webhookId": "6a189614-1421-4f07-8216-04689341ac3d",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {
+          "topic": "general",
+          "search_depth": "advanced",
+          "chunks_per_source": 3,
+          "time_range": "month"
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        384,
+        2192
+      ],
+      "id": "c9c9d8bf-7891-4a87-b1b9-1f0a64933b5e",
+      "name": "web_search",
+      "credentials": {
+        "tavilyApi": {
+          "id": "MwZHZhBw7xGfTv1x",
+          "name": "web_search"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "for web_search",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Роль - поисковик\nЗадачи искать информацию в сети по запросу используя инструмент *web_search*"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        2016
+      ],
+      "id": "f39e6883-3c42-431a-beeb-dc086222cf4c",
+      "name": "AI web_search"
+    },
+    {
+      "parameters": {
+        "content": "## агент веб поиска",
+        "height": 176,
+        "width": 304,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        1952
+      ],
+      "typeVersion": 1,
+      "id": "688f1a64-ad4d-4609-89c3-ced2eff76554",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "chatId": "8122564200",
+        "text": "=файла с таким именем нет на диске",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        976
+      ],
+      "id": "aef1517d-cae8-457c-8894-7b6ff22d474e",
+      "name": "файла с таким именем нет на диске1",
+      "webhookId": "2baf3061-9e4f-4233-8efc-4d0c8d417726",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('переменные').item.json.id_normal }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1360,
+        1248
+      ],
+      "id": "f663c78a-3840-4847-a58e-e66d984e8625",
+      "name": "Send a chat action",
+      "webhookId": "5063f553-d40a-4c7b-9924-149ef212068c",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "для записи заметок",
+        "method": "POST",
+        "url": "https://ilnur849.ru/webhook/5f4779d9-5d23-4d84-b5c8-f04818b9d4a2",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "note_text",
+              "value": "={{ $fromAI('text_note') }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $now.format('yyyy-MM-dd HH:mm') }}"
+            },
+            {
+              "name": "topic",
+              "value": "={{ $fromAI('topic') }}"
+            },
+            {
+              "name": "operations",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters3_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -960,
+        1696
+      ],
+      "id": "4201ef4c-f1f9-4990-851b-4ac8b34c4911",
+      "name": "note_text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c111ac2-13a2-46f2-b6bd-2bbe076db935",
+              "name": "дата ",
+              "value": "={{ $json.query.date }}",
+              "type": "string"
+            },
+            {
+              "id": "6e638ace-dd68-4df3-911b-ead0621b0677",
+              "name": "тема",
+              "value": "={{ $json.query.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "701b3913-7fdf-4bf9-bd23-d49084780518",
+              "name": "заметка",
+              "value": "={{ $json.query.note_text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        144
+      ],
+      "id": "a7d1c328-be68-4876-85f2-3364e72ea846",
+      "name": "кратко"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk",
+          "mode": "list",
+          "cachedResultName": "Заметки2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Дата": "={{ $json['дата '] }}",
+            "Заметка": "={{ $json['заметка'] }}",
+            "Тема": "={{ $json['тема'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Тема",
+              "displayName": "Тема",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Заметка",
+              "displayName": "Заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        144
+      ],
+      "id": "827fc5b4-68df-46ab-bb1c-3c12fcd22865",
+      "name": "запись заметки",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "21cfed14-4470-4164-a3ec-1d0acc2650a6",
+              "name": "ответ ",
+              "value": "запись создана!",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1184,
+        144
+      ],
+      "id": "43a75b53-17df-4151-a21b-b388918343ed",
+      "name": "запись создана!"
+    },
+    {
+      "parameters": {
+        "content": "# создание заметок",
+        "height": 336,
+        "width": 880,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "a3e60c5c-c650-4e50-9089-27113f3bdd5c",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "toolDescription": "просмотр заметок",
+        "method": "POST",
+        "url": "https://ilnur849.ru/webhook/1221",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "date",
+              "value": "={{ $fromAI('date') }}"
+            },
+            {
+              "name": "search_subject",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "operation",
+              "value": "={{ $fromAI('operation') }}"
+            },
+            {
+              "name": "what_delete",
+              "value": "={{ $fromAI('what_delete') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        -448,
+        1648
+      ],
+      "id": "f213e911-9643-45ae-abe3-ecfee1d756d4",
+      "name": "search_notes"
+    },
+    {
+      "parameters": {
+        "content": "## загрузка файлов с диска",
+        "height": 176,
+        "width": 304,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        1600
+      ],
+      "typeVersion": 1,
+      "id": "9457d782-6c26-4e81-9593-e499e58e6083",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## поиск по заметкам",
+        "height": 176,
+        "width": 304,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        1600
+      ],
+      "typeVersion": 1,
+      "id": "1584dff7-c213-4a0c-857c-292142252531",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "## создание заметки",
+        "height": 176,
+        "width": 304,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1056,
+        1648
+      ],
+      "typeVersion": 1,
+      "id": "10a7401b-94ee-41bf-967d-667bdf43996b",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "# поиск заметок или удаление заметок",
+        "height": 496,
+        "width": 1424,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        432
+      ],
+      "typeVersion": 1,
+      "id": "ee33d8bf-ccf3-40d6-87fe-0c453fd4fdf4",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=дата для операции: *{{ $json.query.date }}*\nзапрос для поиска: *{{ $json.query.search_subject }}*\nоперация с заметками: *{{ $json.query.operation }}*\nчто удалить: *{{ $json.query.what_delete }}*",
+        "options": {
+          "systemMessage": "=# Вы - аналитик заметок\n\nдля справки: время сейчас {{ $now.format('yyyy-MM-dd HH:mm') }}\n\n## Инструменты: \n\n- *notes* для поиска заметок\nЗадачи ищите заметки по запросу, фильтруйте по вводым параметрам: \n\n*дата*- по умолчанию - {{ $json.query.date }},если есть конкретный запрос то, исходя из него определить за какой период нужны заметки.\n*предмет поиска* - {{ $json.query.search_subject }}\n*тип операции* - {{ $json.query.operation }}\nчто удалить: *{{ $json.query.what_delete }}*\nДля обновляения(редактирования заметок) используйте инструмент обновления заметок, DATE - ДАТА ЗАМЕТКИ,TOPIC- ТЕМА ЗАМЕТКИ,TEXT_NOTE- ТЕКСТ ЗАМЕТКИ\nВажно: номер строки для обновления или удаления никогда не должен равняться 1(это названия колонок)!Также никогда не указывайте ссылки на события из календаря\nАлгоритм если надо заменить(обновить) много заметок, вы получаете список всех заметок по теме указанной в - {{ $json.query.search_subject }} по общим темам и фиксируете номера строк, потом используете инструмент обновления гугл таблицы по нескольким строкам.\nАлгоритм для удаления многих строк из таблицы: Удаление в обратном порядке надо делать, сортировать номера строк по убыванию и удалять их от большего к меньшему\nАлгоритм обновления многих строк в таблице по темам - обновлять в обратном порядке надо делать, сортировать номера строк по убыванию и обновлять их от большего к меньшему\n\nФормат ответа:\n- только релевантные заметки из таблицы, вы можете сделать саммари по ним если их много, формат для каждой заметки - дата, тема, заметка \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        608
+      ],
+      "id": "af641416-2c34-43ef-ba8a-49d6f71d507e",
+      "name": "аркестратор1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk",
+          "mode": "list",
+          "cachedResultName": "Заметки2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        800
+      ],
+      "id": "5a3e661e-f3cb-4958-b3de-91ba73a39c92",
+      "name": "notes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7902be74-8dda-4aa5-97a9-bc9e23ad7b97",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        608
+      ],
+      "id": "fca9e87c-d8d9-427a-abac-c080a9c443f5",
+      "name": "поиск заметок",
+      "webhookId": "7902be74-8dda-4aa5-97a9-bc9e23ad7b97",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5f4779d9-5d23-4d84-b5c8-f04818b9d4a2",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        144
+      ],
+      "id": "4678ce84-1401-4fea-999b-28c4416aad65",
+      "name": "создание заметок",
+      "webhookId": "5f4779d9-5d23-4d84-b5c8-f04818b9d4a2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        752
+      ],
+      "id": "f9cdc3ef-b408-45f0-8b5d-754628db8615",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk",
+          "mode": "list",
+          "cachedResultName": "Заметки2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit#gid=0"
+        },
+        "startIndex": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Row_Number', ``, 'number') }}",
+        "numberToDelete": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Number_of_Rows_to_Delete', ``, 'number') }}"
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        800
+      ],
+      "id": "47dd861d-d77f-4723-96c6-90c19e93c2c9",
+      "name": "delete",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## текст ",
+        "height": 192,
+        "width": 576,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1904,
+        1408
+      ],
+      "typeVersion": 1,
+      "id": "496e4a94-8754-4c70-9afa-eabf5691f4b0",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "content": "## голос",
+        "height": 192,
+        "width": 416,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1856,
+        1152
+      ],
+      "typeVersion": 1,
+      "id": "3cb6c09a-c8ab-40d9-9bfe-c9fffa4c3d7b",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('переменные').item.json.id_normal }}",
+        "text": "=❌ Ошибка\n\nЕсли отправляете фото, то нужно:\n- убрать галочку сжать изображение и отправить мне файлом",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2448,
+        1888
+      ],
+      "id": "f0cd4140-66d5-48f1-a7c7-99bc6c4c80c4",
+      "name": "успешно загружен!1",
+      "webhookId": "8df82945-dfb2-4a44-ad05-f6ba545c86ab",
+      "credentials": {
+        "telegramApi": {
+          "id": "hwSX5c8Qei4l4cie",
+          "name": "bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# ЧТО НЕ НАДО ДЕЛАТЬ:\n- МЕНЯТЬ НАЗВАНИЕ ВОРКФЛОУ\n- МЕНЯТЬ НАЗВАНИЕ ТАБЛИЦЫ ИЛИ КАЛЕНДАРЯ\n- МЕНЯТЬ РАСПОЛОЖЕНИЕ КОЛОНОК В ТАБЛИЦЕ\n- У ВАС 2 ТАБЛИЦЫ: ЗАМЕТКИ И ДНИ РОЖДЕНИЯ, ЭТИ ТАБЛИЦЫ ДОЛЖНЫ БУДУТ БЫТЬ ВСЕГДА В ТАКОМ ВИДЕ КАК СЕЙЧАС И НА НОВОМ АКК ТОЖЕ",
+        "height": 224,
+        "width": 576,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3440,
+        1296
+      ],
+      "typeVersion": 1,
+      "id": "f15a455a-6009-4b0d-9fb3-02522d038b55",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk",
+          "mode": "list",
+          "cachedResultName": "Заметки2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vN_uc0QJQIKVNJ3vEvPtFoM2kRTsr4NJZjAuSWhOETk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('row_number__using_to_match_', ``, 'number') }}",
+            "Дата": "={{ $fromAI('DATE') }}",
+            "Тема": "={{ $fromAI('TOPIC') }}",
+            "Заметка": "={{ $fromAI('TEXT_NOTE') }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Тема",
+              "displayName": "Тема",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Заметка",
+              "displayName": "Заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        800
+      ],
+      "id": "44927d32-9030-4eb0-b7e8-d88a65e941f5",
+      "name": "UPDATE_NOTES",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4",
+          "mode": "list",
+          "cachedResultName": "Заметки",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        7520,
+        768
+      ],
+      "id": "2e1972ee-e22e-4ef2-8472-05dfe72bb33b",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "заметки"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        7792,
+        736
+      ],
+      "id": "91f50db5-8198-4134-aec0-e8c1dd7daf0d",
+      "name": "Aggregate1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f5de1b3-7502-48a2-b37a-663fc9ca77cc",
+              "name": "заметки",
+              "value": "=Номер строки: {{ $json.row_number }}\nДата: {{ $json['Дата'] }}\nТема: {{ $json['Тема'] }}\nСодержание заметки: {{ $json['Заметка'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7648,
+        736
+      ],
+      "id": "3aca5bfd-4d3d-446f-86ba-ec58f562a61e",
+      "name": "заметки",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        8160,
+        1120
+      ],
+      "id": "45020e20-fea3-48e3-b86c-a961b18a13ef",
+      "name": "OpenAI Chat Model5",
+      "credentials": {
+        "openAiApi": {
+          "id": "94IE3vWQJ1WkOZsS",
+          "name": "OpenAi account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $('поиск заметок').item.json.query.search_subject }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Удалить заметки",
+              "description": "Когда пользователь говорит - Удалить заметки"
+            },
+            {
+              "category": "Обновить,заменить,отредактировать заметки",
+              "description": "Когда пользователь говорит - Обновить, заменить, отредактировать заметки"
+            },
+            {
+              "category": "Добавить,записать заметку",
+              "description": "Когда пользователь говорит-Добавить,записать заметку"
+            },
+            {
+              "category": "Покажи заметки",
+              "description": "Когда пользователь говорит- Покажи,дай,предоставь заметки"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        7984,
+        720
+      ],
+      "id": "a42384f5-8c9d-40ae-82e9-b7bedb96bfbf",
+      "name": "Text Classifier",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\"Type_operation\":\"добавление\",\n\"Topic\":\"спорт\",\n\"Date\": \"30-09-2025 17:46\",\n\"Note_text\": \"провести тренировку\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        8608,
+        1136
+      ],
+      "id": "db75fdda-3e4b-4dec-80d4-c5aaaadea363",
+      "name": "Structured Output Parser1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Type_operation\": \"удаление\",\n  \"Raw_number\": [1, 2, 5, 7, 8]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        8400,
+        304
+      ],
+      "id": "9001e2f4-6fa2-4155-a750-db1bee9c54fb",
+      "name": "Structured Output Parser2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Type_operation\": \"обновление\",\n  \"Raw_number\": \"4\",\n\"Topic\":\"спорт\",\n\"Date\": \"30-09-2025 17:46\",\n\"Note_text\": \"провести тренировку\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        8192,
+        480
+      ],
+      "id": "8bdf8986-f820-4d0a-8d7f-0b15ae00d0eb",
+      "name": "Structured Output Parser3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d24affa-fddb-48cc-a911-fb17b29200a2",
+              "name": "тип операции",
+              "value": "={{ $('удаление').item.json.output.Type_operation }},{{ $json['output.Raw_number'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8976,
+        592
+      ],
+      "id": "3cd8875f-ae8b-439c-b5e7-5854ee5dae39",
+      "name": "Edit Fields",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.Raw_number",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        8816,
+        592
+      ],
+      "id": "f3613958-a645-40a8-8b4a-a557dee3b67d",
+      "name": "Split Out",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4",
+          "mode": "list",
+          "cachedResultName": "Заметки",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit#gid=0"
+        },
+        "startIndex": "={{ $json['#'] }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        9760,
+        608
+      ],
+      "id": "0eb1cb07-182b-41e0-ba04-dac1df0fd5b4",
+      "name": "Delete rows or columns from sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3dc5edc2-eb59-4ce5-a777-41bbad1dda83",
+              "name": "#",
+              "value": "={{ $json['тип операции'].split(',')[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9184,
+        592
+      ],
+      "id": "f562425e-ce77-4848-ae2c-ca497f46ce86",
+      "name": "#",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5eda34be-a36f-4135-afae-1e9ef60aa223",
+              "name": "status",
+              "value": "успешно удалены",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9728,
+        448
+      ],
+      "id": "cb56d294-6640-4599-9d28-3d640e5cdcd7",
+      "name": "успешно удалены",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Заметки для анализа: \n**{{ $json['заметки'] }}**",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Роль- аналитик данных таблицы.\nЗадачи:\n- вы получаете данные из таблицы и запрос пользователя,\nваша задача определить тип операции в таблице: удаление(всегда одно и тоже)\n- вы должны определить номера строк для удаления из таблицы исходя из запроса пользователя что удалять - **{{ $('поиск заметок').item.json.query.search_subject }}**\n\nВажно, если говорят все заметки по темам, вы смотрите сколько строк в таблице по такой теме и выдаете список всех номеров строк\n\nФормат ответа:\n{\n  \"Type_operation\": \"удаление\",\n  \"Raw_number\": [1, 2, 5, 7, 8]\n}\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        8480,
+        592
+      ],
+      "id": "34f2e014-509c-403c-8a6f-f9980fef3f81",
+      "name": "удаление",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Заметки для анализа: \n**{{ $json['заметки'] }}**",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Роль- аналитик данных таблицы.\nЗадачи:\n- вы получаете данные из таблицы и запрос пользователя,\nваша задача определить тип операции в таблице: обновление(всегда одно и тоже)\n- вы должны определить номера строк для обновления из таблицы исходя из запроса пользователя что обновлять - **{{ $('поиск заметок').item.json.query.search_subject }}**\n- определить что заменить,тему или содержание заметки\n- по итогу выдать обновленную заметку\n\nВажно, если говорят все заметки по темам, вы смотрите сколько строк в таблице по такой теме и выдаете список всех номеров строк\n- дата {{ $now.format('dd-MM-yyyy HH:mm') }}\nФормат ответа:\n{\n  \"Type_operation\": \"обновление\",\n  \"Raw_number\": \"4\",\n\"Topic\":\"спорт\",\n\"Date\": \"30-09-2025 17:46\",\n\"Note_text\": \"провести тренировку\"\n}\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        8576,
+        736
+      ],
+      "id": "3f1a9f13-5a22-43dd-aab5-ef6d058740f7",
+      "name": "обновление",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Заметки для анализа: \n**{{ $json['заметки'] }}**",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Роль- аналитик данных таблицы.\nЗадачи:\n- вы получаете данные из таблицы и запрос пользователя из таблицы исходя из запроса пользователя что удалять - **{{ $('поиск заметок').item.json.query.search_subject }}**,\nваша задача определить тип операции в таблице: добавление(всегда одно и тоже)\n- вы должны определить тему заметки из запроса пользователя,если она есть\n- вы должны определить текст заметки\n- дата {{ $now.format('dd-MM-yyyy HH:mm') }}\nПравила:\n если просят добавить несколько заметок то формат вывода для нескольких заметок, если 1 то 1 заметка\n\nФормат ответа:\n{\n\"Type_operation\":\"добавление\",\n\"Topic\":\"спорт\",\n\"Date\": \"30-09-2025 17:46\",\n\"Note_text\": \"провести тренировку\"\n}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        8480,
+        896
+      ],
+      "id": "e56076e2-972c-4d5c-bb0b-3d39608572d2",
+      "name": "добавление",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5eda34be-a36f-4135-afae-1e9ef60aa223",
+              "name": "status",
+              "value": "успешно удалены",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9168,
+        896
+      ],
+      "id": "bff54c9f-8bd5-4dac-8c27-7bdd81cc4ac9",
+      "name": "успешно удалены1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4",
+          "mode": "list",
+          "cachedResultName": "Заметки",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Дата": "={{ $json.output.Date }}",
+            "Тема": "={{ $json.output.Topic }}",
+            "Заметка": "={{ $json.output.Note_text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Тема",
+              "displayName": "Тема",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Заметка",
+              "displayName": "Заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        8928,
+        896
+      ],
+      "id": "d533ced0-371f-4874-90f2-6e75e1d86a85",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Заметки для анализа: \n**{{ $json['заметки'] }}**",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Роль- аналитик данных таблицы.\nЗадачи:\n- вы получаете данные из таблицы и запрос пользователя из таблицы исходя из запроса пользователя что показать- **{{ $('поиск заметок').item.json.query.search_subject }}**,\nваша задача определить тип операции в таблице: показать(всегда одно и тоже)\n- вы должны определить тему заметки из запроса пользователя,если она есть\n- вы должны определить текст заметки\n- дата {{ $now.format('dd-MM-yyyy HH:mm') }}\nПравила:\n- если просят показать все заметки, то оформите все заметки по структуре ниже\n- будьте внимательны к запросу пользователя, ищите релевантные  заметки по фильтрам даты,темам, содержанию\n\nФормат ответа:\n\n\"Тема\":\"спорт\",\n\"Дата\": \"30-09-2025 17:46\",\n\"Заметка\": \"провести тренировку\"\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        8496,
+        1280
+      ],
+      "id": "a6ad278d-aaaf-4daf-a042-d803ab3b29af",
+      "name": "добавление1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4",
+          "mode": "list",
+          "cachedResultName": "Заметки",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ff3lfpPy1IfNCf1Oz00C0EPgLO4lS26HTaE5OaXYhb4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.output.Raw_number }}",
+            "Тема": "={{ $json.output.Topic }}",
+            "Заметка": "={{ $json.output.Note_text }}",
+            "Дата": "={{ $json.output.Date }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Тема",
+              "displayName": "Тема",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Заметка",
+              "displayName": "Заметка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        9024,
+        736
+      ],
+      "id": "ed191334-e046-481d-83d6-3516f62e9388",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Rzxr4FbOtaPnbbiN",
+          "name": "Google Sheets account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5eda34be-a36f-4135-afae-1e9ef60aa223",
+              "name": "status",
+              "value": "успешно удалены",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9232,
+        736
+      ],
+      "id": "4f60b86c-f25c-4e90-a973-e570d6e2fb76",
+      "name": "успешно удалены2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        9552,
+        592
+      ],
+      "id": "12c39c86-8ed4-422a-aa36-14971ac92412",
+      "name": "Loop Over Items",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## старая версия заметок",
+        "height": 384,
+        "width": 864,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        784,
+        512
+      ],
+      "typeVersion": 1,
+      "id": "9a9649e6-e23f-46e6-b2c3-7c28533066c8",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        800
+      ],
+      "id": "6703c2f4-01a6-4a9d-b6d5-6a61b3feaf8c",
+      "name": "Think"
+    }
+  ],
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "google drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "файла с таким именем нет на диске",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "файла с таким именем нет на диске",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "переменные",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "кнопки": {
+      "main": [
+        [
+          {
+            "node": "команды",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "команды": {
+      "main": [
+        [
+          {
+            "node": "обработка",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "обработчик чата",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "обработчик чата": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "textt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "textt": {
+      "main": [
+        [
+          {
+            "node": "text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "обработка": {
+      "main": [
+        [
+          {
+            "node": "start",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "переменные": {
+      "main": [
+        [
+          {
+            "node": "кнопки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text": {
+      "main": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "аркестратор": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calendar_google": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "calendar_google",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "sheets_google1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI web_search",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar_google",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar_google",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar_google",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "sheets_google1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "sheets_google1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "sheets_google1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "sheets_google1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sheets_google1": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "обработчик": {
+      "main": [
+        [
+          {
+            "node": "start1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "start2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "события",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "аналитик гугл календаря",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "❌ <b>События:</b> отсутствуют",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "события": {
+      "main": [
+        [
+          {
+            "node": "аналитик гугл календаря",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "calendar_google",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "др": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "события на сегодня": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "дата",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "дата": {
+      "main": [
+        [
+          {
+            "node": "пропускает за 3 дня до др",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "пропускает за 3 дня до др": {
+      "main": [
+        [
+          {
+            "node": "дата и имя",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "дата и имя": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "аналитик гугл календаря": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "файла с таким именем нет на диске1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "успешно загружен!1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "успешно загружен!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI web_search",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI web_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "start": {
+      "main": [
+        []
+      ]
+    },
+    "note_text": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "кратко": {
+      "main": [
+        [
+          {
+            "node": "запись заметки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "запись заметки": {
+      "main": [
+        [
+          {
+            "node": "запись создана!",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_notes": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notes": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "поиск заметок": {
+      "main": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "создание заметок": {
+      "main": [
+        [
+          {
+            "node": "кратко",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "успешно загружен!": {
+      "main": [
+        []
+      ]
+    },
+    "UPDATE_NOTES": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "заметки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "заметки": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "добавление",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "удаление",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "обновление",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "добавление1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "удаление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "обновление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "добавление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "добавление1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "добавление",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "удаление",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "обновление",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "#",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "#": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "удаление": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "обновление": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "добавление": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "успешно удалены1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "успешно удалены2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "успешно удалены",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "аркестратор1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": {
+    "node:др": {
+      "recurrenceRules": []
+    },
+    "node:события на сегодня": {
+      "recurrenceRules": []
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "file_name": "отчёты"
+        }
+      }
+    ],
+    "поиск заметок": [
+      {
+        "json": {
+          "headers": {
+            "host": "ilnur849.ru",
+            "user-agent": "axios/1.12.0",
+            "content-length": "0",
+            "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "x-forwarded-for": "172.18.0.1",
+            "x-forwarded-host": "ilnur849.ru",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "ccf84ae9bd80",
+            "x-real-ip": "172.18.0.1"
+          },
+          "params": {},
+          "query": {
+            "date": "2025-09-25",
+            "search_subject": "обнови заметки с темами спорт (тренировка в зале) на сон (в 21 час)",
+            "operation": "delete",
+            "what_delete": "все заметки за 25 сентября 2025"
+          },
+          "body": {},
+          "webhookUrl": "https://ilnur849.ru/webhook/1221",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "versionId": "6670e192-ac48-4b51-ab1c-d99ca7e3eaab",
+  "triggerCount": 4,
+  "shared": [
+    {
+      "createdAt": "2025-10-10T20:06:24.347Z",
+      "updatedAt": "2025-10-10T20:06:24.347Z",
+      "role": "workflow:owner",
+      "workflowId": "TZFYKJEtAs0GlXMq",
+      "projectId": "C24NBfMtAEzdhJ2c",
+      "project": {
+        "createdAt": "2025-09-25T10:22:04.786Z",
+        "updatedAt": "2025-09-25T10:22:26.332Z",
+        "id": "C24NBfMtAEzdhJ2c",
+        "name": "Admin Admin <ilnur849@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "createdAt": "2025-09-25T10:22:04.786Z",
+            "updatedAt": "2025-09-25T10:22:04.786Z",
+            "userId": "0457a11d-e074-4178-addc-7c2dbf664234",
+            "projectId": "C24NBfMtAEzdhJ2c",
+            "user": {
+              "createdAt": "2025-09-25T10:22:04.099Z",
+              "updatedAt": "2026-07-10T18:57:43.237Z",
+              "id": "0457a11d-e074-4178-addc-7c2dbf664234",
+              "email": "ilnur849@gmail.com",
+              "firstName": "Admin",
+              "lastName": "Admin",
+              "personalizationAnswers": null,
+              "settings": {
+                "userActivated": true,
+                "easyAIWorkflowOnboarded": true,
+                "firstSuccessfulWorkflowId": "jcs1lrry12aMb9hM",
+                "userActivatedAt": 1758799209000,
+                "npsSurvey": {
+                  "responded": true,
+                  "lastShownAt": 1779964245567
+                }
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2026-07-09",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [
+    {
+      "createdAt": "2025-09-27T06:37:03.437Z",
+      "updatedAt": "2025-09-27T06:37:03.437Z",
+      "id": "VvaW10SHkl3fdGzI",
+      "name": "личный помощник"
+    }
+  ]
+}
