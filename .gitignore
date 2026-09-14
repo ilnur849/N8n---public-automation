@@ -1,0 +1,16 @@
+# секреты — никогда не коммитим
+.env
+*.env
+!deploy/.env.example
+deploy/.env
+
+# ключи и сертификаты
+*.pem
+*.key
+*_credentials.json
+gcp_sa.json
+service-account*.json
+
+# служебное
+.DS_Store
+node_modules/

@@ -1,0 +1,371 @@
+{
+  "name": "Дайджест важной почты → Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8,12,16 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -460,
+        0
+      ],
+      "id": "7d4b0869-cd5d-4822-8afd-8e77f789e068",
+      "name": "Расписание 8:00 / 12:00 / 16:00"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════════════════════════\n//   ⚙️  НАСТРОЙКИ ДАЙДЖЕСТА  —  всё, что нужно менять, находится тут\n// ══════════════════════════════════════════════════════════════════\n\n// 1) Куда слать дайджест (твой личный chat_id в Telegram)\nconst CHAT_ID = '8122564200';\n\n// 2) Ярлык Gmail, куда падает пересылка с рабочего sady54@mail.ru\nconst MAILRU_LABEL    = 'Sady54';\nconst MAILRU_LABEL_ID = 'Label_8183360083453692979';\nconst MAILRU_ADDRESS  = 'sady54@mail.ru';\n\n// 3) Минимальная важность (0-3), начиная с которой письмо попадает в дайджест.\n//    Слишком много писем? Поставь 3. Слишком мало? Поставь 1.\nconst MIN_IMPORTANCE = 2;\n\n// 4) ЧЁРНЫЙ СПИСОК — эти письма выбрасываются сразу, ИИ их даже не читает.\n//    Достаточно куска адреса или домена. Сюда добавляй всё, что надоело.\nconst DENY = [\n  // магазины и маркетинг\n  'news@news.ozon.ru', 'select@news.ozon.ru', 'mvideo@sender.mvideo.ru',\n  'card@mail.5ka.ru', 'askona@askona.ru', 'newsletter@iobit.com',\n  'info@informatics.ru', 'mail.wolt.com', 'business@emails.tinkoff.ru',\n  'collection@avito.ru',\n  // соцсети и рассылки\n  'notify.vk.com', 'facebookmail.com', 'no-reply@email.claude.com',\n  'safekids@mail.my.kaspersky.com',\n  // автоматические чеки ОФД (их по несколько штук в день)\n  'ofdreceipt@beeline.ru', 'noreply@taxcom.ru', 'echeck@1-ofd.ru', 'noreply@ofd.ru',\n];\n\n// 5) БЕЛЫЙ СПИСОК — эти письма попадают в дайджест ВСЕГДА.\n//    ИИ всё равно напишет суть, но «спрятать» такое письмо он уже не сможет.\nconst ALLOW = [\n  'hetzner.com',            // сервер: счета, безопасность, доступы\n  'beget.ru',               // домен ilnur849.ru\n  'tatenergosbyt.ru',       // электроэнергия\n  'rtro.ru',                // вывоз ТКО\n  'tattelecom.ru',          // телефония и интернет\n  'alfabank.ru',            // банк\n  'planfact.io',            // финансовый отчёт по кафе\n  'ekosluzhba.ru',          // экология, проверки\n  'accounts.google.com',    // безопасность Google\n  'russianpost.ru',         // сроки хранения посылок\n  'messages@avito.ru',      // переписка с подрядчиками\n];\n\n// ══════════════ дальше менять не нужно ══════════════\n\nconst staticData = $getWorkflowStaticData('global');\nconst now = Math.floor(Date.now() / 1000);\n\nlet since = Number(staticData.lastRun) || 0;\nif (!since) since = now - 24 * 3600;                          // первый запуск — сутки назад\nif (now - since > 7 * 24 * 3600) since = now - 7 * 24 * 3600; // окно не больше недели\nif (now - since < 60) since = now - 60;                       // и не меньше минуты\n\n// Ярлык указан явно: пересланная почта с mail.ru не имеет метки \"Входящие\",\n// поэтому без label:Sady54 рабочие письма в выборку не попадут.\nconst query = '(in:inbox OR label:' + MAILRU_LABEL + ')'\n            + ' -category:promotions -category:social -category:forums'\n            + ' after:' + since;\n\nreturn [{ json: {\n  query, since, until: now,\n  CHAT_ID, DENY, ALLOW, MIN_IMPORTANCE,\n  MAILRU_LABEL, MAILRU_LABEL_ID, MAILRU_ADDRESS,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "e3cdd809-d74b-401f-b476-94dacbfc0631",
+      "name": "⚙️ Настройки"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "simple": true,
+        "filters": {
+          "q": "={{ $json.query }}",
+          "includeSpamTrash": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -20,
+        0
+      ],
+      "id": "de93bcbb-ef3c-48bd-a7f6-619def205470",
+      "name": "Gmail: письма за период",
+      "webhookId": "bdae844f-e626-4668-8f99-e80be60616b0"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Приводим письма Gmail к одному виду независимо от версии ноды.\nconst cfg = $('⚙️ Настройки').first().json;\n\n// Окно фиксируем только после того, как письма реально получены:\n// если Gmail не ответил, нода не выполнится и следующий запуск возьмёт период шире.\n$getWorkflowStaticData('global').lastRun = cfg.until;\n\nfunction pick(o, ...names) {\n  for (const n of names) {\n    const v = o[n];\n    if (v !== undefined && v !== null && v !== '') return v;\n  }\n  return '';\n}\n\nfunction header(msg, name) {\n  const hs = (msg && msg.payload && msg.payload.headers) || msg.headers || [];\n  if (Array.isArray(hs)) {\n    const h = hs.find(x => String(x.name).toLowerCase() === name.toLowerCase());\n    return h ? h.value : '';\n  }\n  if (hs && typeof hs === 'object') {\n    const k = Object.keys(hs).find(x => x.toLowerCase() === name.toLowerCase());\n    return k ? hs[k] : '';\n  }\n  return '';\n}\n\nfunction htmlToText(html) {\n  return String(html)\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/(p|div|tr|li|h[1-6])>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&')\n    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')\n    .replace(/&quot;/gi, '\"').replace(/&#39;/gi, \"'\");\n}\n\nconst out = [];\nfor (const item of $input.all()) {\n  const m = item.json || {};\n\n  const from    = String(pick(m, 'From', 'from') || header(m, 'From'));\n  const subject = String(pick(m, 'Subject', 'subject') || header(m, 'Subject'));\n  const to      = String(pick(m, 'To', 'to') || header(m, 'To'));\n  const date    = String(pick(m, 'date', 'Date') || header(m, 'Date'));\n\n  let body = String(pick(m, 'text', 'textPlain'));\n  if (!body) {\n    const html = String(pick(m, 'html', 'textHtml'));\n    if (html) body = htmlToText(html);\n  }\n  if (!body) body = String(m.snippet || '');\n\n  // чистим невидимые символы, которыми рассылки набивают письма\n  body = body\n    .replace(/[\\u200B-\\u200F\\u00AD\\u034F\\u2060\\uFEFF]/g, '')\n    .replace(/[ \\t]+/g, ' ')\n    .replace(/\\n{3,}/g, '\\n\\n')\n    .trim()\n    .slice(0, 1500);   // ИИ хватает начала письма, дальше — лишние токены\n\n  const match = from.match(/<([^>]+)>/);\n  const email = String(match ? match[1] : from).trim().toLowerCase();\n\n  const labels = Array.isArray(m.labelIds) ? m.labelIds : [];\n  const isWork = labels.includes(cfg.MAILRU_LABEL_ID)\n              || String(to).toLowerCase().includes(String(cfg.MAILRU_ADDRESS).toLowerCase());\n\n  out.push({ json: {\n    id: String(m.id || ''),\n    from, email, subject, to, date, body,\n    source: isWork ? 'Работа · sady54@mail.ru' : 'Личная · ilnur849@gmail.com',\n    link: m.id ? 'https://mail.google.com/mail/u/0/#all/' + m.id : '',\n  } });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        0
+      ],
+      "id": "3507fcab-535f-4e52-80ba-31c881e3604b",
+      "name": "Подготовка писем"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Дешёвый фильтр ДО обращения к ИИ: мусор отсекаем бесплатно.\nconst cfg   = $('⚙️ Настройки').first().json;\nconst DENY  = (cfg.DENY  || []).map(s => String(s).toLowerCase());\nconst ALLOW = (cfg.ALLOW || []).map(s => String(s).toLowerCase());\nconst SELF  = String(cfg.MAILRU_ADDRESS || '').toLowerCase();\n\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  const haystack = (String(j.email || '') + ' ' + String(j.from || '')).toLowerCase();\n\n  // письма, которые ты отправил сам себе (заметки, выписки из банка) — пропускаем\n  if (SELF && haystack.includes(SELF)) continue;\n\n  if (DENY.some(d => haystack.includes(d))) continue;\n\n  out.push({ json: { ...j, forced: ALLOW.some(a => haystack.includes(a)) } });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        0
+      ],
+      "id": "771bcbe0-559a-437b-bb80-7d119fcf7a08",
+      "name": "Фильтр по спискам"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Источник: {{ $json.source }}\nОт: {{ $json.from }}\nТема: {{ $json.subject }}\nДата: {{ $json.date }}\n\nТекст письма:\n{{ $json.body }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Ты — личный секретарь Ильнара. Он индивидуальный предприниматель (ИП Махмутов И. А.) и владелец кафе «Сады» в Казани.\nУ него два ящика: личный ilnur849@gmail.com и рабочий sady54@mail.ru (всё по кафе).\n\nТвоя задача — оценить ОДНО письмо и коротко изложить его суть.\n\nШкала важности:\n3 — срочно, есть дедлайн или угроза: отключение или блокировка услуги, просрочка платежа,\n    штраф с истекающим сроком, взлом аккаунта, требование или проверка госоргана.\n2 — важно, действие нужно, но без паники: счёт на оплату, договор, документы,\n    ответ живого человека, налоги и бухгалтерия, посылка с ограниченным сроком хранения.\n1 — полезно знать, делать ничего не нужно: банковская выписка, финансовый отчёт,\n    отзыв клиента, обычный статус заказа.\n0 — не важно: реклама, маркетинговая рассылка, автоматический кассовый чек,\n    уведомление соцсети, промокод, приглашение на вебинар.\n\nПравила:\n- Письмо написано живым человеком (адрес не содержит no-reply, noreply, notification, mailer,\n  news, info рассылочного вида) — ставь минимум 2.\n- Счета, платёжные документы, штрафы, госорганы, банки, блокировки услуг — 2 или 3.\n- Реклама и маркетинг — всегда 0, даже если компания знакомая и полезная.\n- Поле summary пиши по-русски, 1–2 коротких предложения, строго по делу,\n  обязательно сохраняй суммы, номера договоров и даты из письма.\n- Поле action — что конкретно нужно сделать. Если ничего не нужно, поставь «—».\n- Поле deadline — срок из письма в формате ДД.ММ. Если срока нет, поставь «—».\n- Никогда не выдумывай факты, которых нет в письме."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        640,
+        0
+      ],
+      "id": "e14bcaef-fb32-4118-9020-13ad1471eed5",
+      "name": "Оценка важности (ИИ)"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        200
+      ],
+      "id": "6bfafb9b-3e3e-4f3e-8c19-aa0ee5e08dff",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n \"importance\": 3,\n \"category\": \"счёт\",\n \"summary\": \"Таттелеком сообщает о задолженности 765,42 ₽ по телефонии, договор 4339910. При неоплате связь отключат.\",\n \"action\": \"Оплатить счёт за телефонию\",\n \"deadline\": \"17.09\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        780,
+        200
+      ],
+      "id": "28d4d3cb-e422-4530-a4cb-c502c8441556",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Склеиваем ответ ИИ с данными письма и оставляем только важное.\nconst cfg = $('⚙️ Настройки').first().json;\nconst MIN = Number(cfg.MIN_IMPORTANCE);\nconst mails = $('Фильтр по спискам').all();\nconst answers = $input.all();\n\nconst out = [];\nfor (let i = 0; i < answers.length; i++) {\n  const mail = (mails[i] && mails[i].json) || {};\n  let ai = (answers[i] && answers[i].json) || {};\n  if (ai.output && typeof ai.output === 'object') ai = ai.output;   // на случай обёртки\n\n  let importance = Number(ai.importance);\n  if (!Number.isFinite(importance)) importance = 1;\n  if (mail.forced && importance < 2) importance = 2;   // белый список ниже 2 не опускаем\n\n  if (importance < MIN) continue;\n\n  out.push({ json: {\n    importance,\n    category: String(ai.category || 'прочее'),\n    summary:  String(ai.summary  || mail.subject || ''),\n    action:   String(ai.action   || '—'),\n    deadline: String(ai.deadline || '—'),\n    from:     String(mail.from    || ''),\n    subject:  String(mail.subject || '(без темы)'),\n    source:   String(mail.source  || ''),\n    link:     String(mail.link    || ''),\n  } });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ],
+      "id": "c86ba3af-dd74-4471-9b34-7a862b40a681",
+      "name": "Сборка результатов"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Собираем одно сообщение для Telegram. Если важного нет — не шлём ничего.\nconst items = $input.all().map(i => i.json);\nif (!items.length) return [];\n\nfunction esc(s) {\n  return String(s == null ? '' : s)\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nitems.sort((a, b) => b.importance - a.importance);\n\nconst now = new Date();\nconst opts = { timeZone: 'Europe/Moscow' };\nconst time = now.toLocaleTimeString('ru-RU', { ...opts, hour: '2-digit', minute: '2-digit' });\nconst day  = now.toLocaleDateString('ru-RU', { ...opts, day: '2-digit', month: 'long' });\n\nconst ICON = { 3: '🔴', 2: '🟡', 1: '⚪' };\n\nconst срочных = items.filter(m => m.importance === 3).length;\nlet head = '📬 <b>Важная почта</b> — ' + day + ', ' + time + '\\n';\nhead += 'Писем: ' + items.length + (срочных ? ' · срочных: ' + срочных : '') + '\\n';\n\nconst blocks = items.map(m => {\n  let b = (ICON[m.importance] || '⚪') + ' <b>' + esc(m.subject) + '</b>\\n';\n  b += '<i>' + esc(m.from) + '</i>\\n';\n  b += esc(m.summary) + '\\n';\n  if (m.action   && m.action   !== '—') b += '➡️ <b>Нужно:</b> ' + esc(m.action) + '\\n';\n  if (m.deadline && m.deadline !== '—') b += '⏰ <b>Срок:</b> ' + esc(m.deadline) + '\\n';\n  if (m.link) b += '<a href=\"' + m.link + '\">Открыть письмо</a> · ' + esc(m.source) + '\\n';\n  return b;\n});\n\n// Лимит Telegram — 4096 символов, режем с запасом.\nconst LIMIT = 3800;\nconst parts = [];\nlet cur = head;\nfor (const b of blocks) {\n  if ((cur + '\\n' + b).length > LIMIT) { parts.push(cur); cur = ''; }\n  cur += '\\n' + b;\n}\nif (cur.trim()) parts.push(cur);\n\nreturn parts.map(text => ({ json: { text } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "64fca678-20b0-4d71-bd5f-e658abe0f928",
+      "name": "Собрать сообщение"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('⚙️ Настройки').first().json.CHAT_ID }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        0
+      ],
+      "id": "b4106c31-b965-4974-9eba-5a09abbc1de7",
+      "name": "Telegram: отправить дайджест",
+      "webhookId": "3672db22-1553-4b9d-973f-989ffcff9753"
+    },
+    {
+      "parameters": {
+        "content": "## 📬 Дайджест важной почты\n\nТри раза в день (**8:00, 12:00, 16:00** по Москве) забирает новые письма,\nотсеивает рекламу, просит ИИ оценить важность и написать суть,\nи присылает одно сообщение в Telegram.\n\nЛичная почта и рабочая (`sady54@mail.ru`, приходит в Gmail под ярлыком\n**Sady54**) разбираются вместе — отдельный IMAP не нужен.",
+        "height": 200,
+        "width": 640,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -260
+      ],
+      "id": "ed9a52cd-90b0-48e2-aa72-8f994cf0e690",
+      "name": "Sticky Note 40331083"
+    },
+    {
+      "parameters": {
+        "content": "### ⚙️ Здесь всё настраивается\n\nОткрой эту ноду, чтобы поменять:\n- **чёрный список** — кого никогда не показывать\n- **белый список** — кого показывать всегда\n- **MIN_IMPORTANCE** — порог важности (3 = только срочное)\n- **CHAT_ID** — куда слать",
+        "height": 220,
+        "width": 300,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -260,
+        180
+      ],
+      "id": "a8afe72e-236c-4bc7-a0a7-62518882d4d7",
+      "name": "Sticky Note e2b02095"
+    },
+    {
+      "parameters": {
+        "content": "### 🔑 Подключения\n\nПосле импорта нужно выбрать credentials в трёх нодах:\n1. **Gmail** — Google OAuth2 с доступом к Gmail\n2. **OpenAI Chat Model** — ключ OpenAI\n3. **Telegram** — токен нового бота от @BotFather",
+        "height": 200,
+        "width": 320,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        180
+      ],
+      "id": "8f5a243f-ff10-471a-a7b3-3f8728f9d466",
+      "name": "Sticky Note 467d1708"
+    },
+    {
+      "parameters": {
+        "content": "### 🤫 Тишина вместо шума\n\nЕсли важных писем нет, нода вернёт пусто —\nи сообщение просто не отправится.",
+        "height": 140,
+        "width": 300,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -180
+      ],
+      "id": "88b56741-26b2-46ac-ba95-dcda4d1f19bb",
+      "name": "Sticky Note 98112cb7"
+    }
+  ],
+  "connections": {
+    "Расписание 8:00 / 12:00 / 16:00": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Настройки": {
+      "main": [
+        [
+          {
+            "node": "Gmail: письма за период",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: письма за период": {
+      "main": [
+        [
+          {
+            "node": "Подготовка писем",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовка писем": {
+      "main": [
+        [
+          {
+            "node": "Фильтр по спискам",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Фильтр по спискам": {
+      "main": [
+        [
+          {
+            "node": "Оценка важности (ИИ)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Оценка важности (ИИ)": {
+      "main": [
+        [
+          {
+            "node": "Сборка результатов",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сборка результатов": {
+      "main": [
+        [
+          {
+            "node": "Собрать сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Собрать сообщение": {
+      "main": [
+        [
+          {
+            "node": "Telegram: отправить дайджест",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Оценка важности (ИИ)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Оценка важности (ИИ)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "restored-from-backup"
+  },
+  "tags": []
+}
